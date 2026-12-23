@@ -1,9 +1,7 @@
-<!DOCTYPE html>   
+<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily To Do List</title>
- <link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" type="image/png" href="icon.png">
 <meta name="claude:search" content="A gym-style daily training dashboard for a 12-week half marathon plan (1:49 to 1:30) plus strength and muscle building. Shows a spotlight for today, separate run and strength to-do lists, a session log form, a history tab and a 3-month progress bar. Dark navy and grey fitness look.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -100,7 +98,7 @@ input,select,textarea{border-radius:14px;background:#0a0d11}
 .pg .t b{display:block;font-size:13px;line-height:1.25}.pg .t em{font-style:normal;color:var(--mut);font-size:12px;display:block;line-height:1.25;margin-top:2px}
 .pg .rest{color:var(--mut)}
 .pg .k{font-weight:700;font-size:13px;text-align:right}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 24px));margin:0;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;background:#0d1117;border:1px solid var(--line);border-radius:28px;padding:10px 8px;z-index:20;overflow:visible}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 24px));margin:0;display:grid;grid-template-columns:repeat(6,1fr);align-items:center;background:#0d1117;border:1px solid var(--line);border-radius:28px;padding:10px 8px;z-index:20;overflow:visible}
 nav button{background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font:600 11px "DM Sans",sans-serif;padding:4px 0;min-width:0;border-radius:0}
 nav button.on{background:none;color:#fff}
 nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -115,7 +113,7 @@ nav .cta{margin-top:-34px}nav .dot{width:58px;height:58px;border-radius:50%;back
 <section id="t-today">
  <div class="week" id="week"></div><div class="spot" id="spot" hidden></div>
  <div class="grid"><div class="card" id="runcard"></div><div class="card" id="strcard"></div></div>
- <div id="recent"></div>
+ <div id="restcard"></div><div id="recent"></div>
 </section>
 
 <section id="t-log" class="hide"><div class="card"><h2>Submit a session</h2>
@@ -135,6 +133,8 @@ nav .cta{margin-top:-34px}nav .dot{width:58px;height:58px;border-radius:50%;back
  <div class="full"><button class="btn" type="submit">Save to history</button></div>
 </form></div></section>
 
+<section id="t-goals" class="hide"><div id="bgoal"></div><div id="gcharts"></div></section>
+<section id="t-body" class="hide"><div class="card"><h2>Log body metrics</h2><form id="bform"><div class="full"><label>Date</label><input type="date" id="bdt" required></div><div><label>Weight (kg)</label><input type="number" step="0.1" min="0" id="bwt"></div><div><label>Body fat (%)</label><input type="number" step="0.1" min="0" max="60" id="bfat"></div><div><label>Waist (cm)</label><input type="number" step="0.1" min="0" id="bwst"></div><div><label>Resting HR (bpm)</label><input type="number" min="0" id="bhr"></div><div class="full"><button class="btn" type="submit">Save entry</button></div></form></div><div id="bcharts"></div><div class="card"><h2>Body entries</h2><div id="bl"></div></div></section>
 <section id="t-hist" class="hide"><div class="card"><h2>Session history</h2><div class="stats" id="hs"></div><div id="hl"></div></div></section>
 
 <section id="t-plan" class="hide">
@@ -161,7 +161,8 @@ const INT=[["5 × 800m, 90s jog",8,"4:20"],["6 × 800m, 90s jog",9,"4:18"],["7 �
 ["3 × 1.6km, 2 min jog",10,"4:15"],["4 × 1.6km, 2 min jog",11.5,"4:12"],["3 × 1km, 2 min jog (taper)",7,"4:10"],["4 × 400m strides, full recovery (race week)",5,"4:00"]];
 const TK=[3,4,4,3,5,5,6,4,7,8,5,3],TP=["4:55","4:55","4:50","4:55","4:40","4:38","4:35","4:40","4:30","4:25","4:25","4:16"];
 const TUE=[5,5,6,5,6,6,7,5,7,7,5,3],THU=[4,4,5,4,5,5,5,4,5,5,4,3],LONG=[10,12,13,10,14,16,17,13,18,19,14,21.1];
-function run(d,w){const i=w-1,p=w<=4?0:w<=8?1:2;
+function run(d,w){d=d==3?4:d==4?3:d;const i=w-1,p=w<=4?0:w<=8?1:2;
+ if(d==0){const m=[4,4,5,4,5,5,5,4,5,5,4,3][i];return{t:"Easy run",km:m,pace:EASY[p],tasks:["Run"],sum:"Recovery "+m+" km"}}
  if(d==1){const m=[5,5,6,5,6,6,6,5,6,6,5,4][i];return{t:"Easy run",km:m,pace:EASY[p],tasks:["Run"],sum:"Easy "+m+" km"}}
  if(d==2)return{t:"Easy run",light:1,km:TUE[i],pace:EASY[p],tasks:["Easy conversational run, "+TUE[i]+" km. Office day, keep it relaxed"],sum:"Easy "+TUE[i]+" km"};
  if(d==3)return{t:"Tempo",km:TK[i]+3.5,pace:TP[i],tasks:["Warm-up: 2 km easy","Tempo: "+TK[i]+" km @ "+TP[i]+"/km","Cool-down: 1.5 km easy"],sum:"Tempo "+TK[i]+" km"};
@@ -174,15 +175,16 @@ const SES={
 1:{n:"Full leg day · heavy",min:75,note:"Run first at easy pace, then lift. Tomorrow’s run stays easy.",ex:[["Back squat",0],["Romanian deadlift",0],["Bulgarian split squat",0],["Hip thrust",0],["Leg press","3 × 12"],["Lying leg curl","3 × 12"],["Standing calf raise","4 × 15"],["Hanging leg raise","3 × 12"]]},
 2:{n:"Light upper + core",min:30,light:1,note:"Office day. Legs are recovering from yesterday, so no lower body today.",ex:[["Incline DB press","3 × 12 light"],["Seated cable row","3 × 12 light"],["Lateral raises","3 × 15"],["Plank","3 × 40s"],["Dead bug","3 × 10 / side"]]},
 3:{n:"Upper body · strength + size",min:70,note:"Tempo run first. Upper only, so legs stay fresh for the run.",ex:[["Bench press",0],["Overhead press",0],["Weighted pull-ups",0],["Barbell row",0],["Dips","3 × 10"],["Triceps pushdown","3 × 12"],["Biceps curl","3 × 12"]]},
-4:{n:"Light arms + core",min:25,light:1,note:"Office day. Keep it easy, long run is in two days.",ex:[["Foam roll + hip mobility","10 min"],["Biceps curl","3 × 12"],["Rope triceps pushdown","3 × 12"],["Pallof press","3 × 12 / side"],["Side plank","3 × 30s / side"]]},
+4:{n:"Light arms + core",min:25,light:1,note:"Keep it light, the tempo run is tomorrow.",ex:[["Foam roll + hip mobility","10 min"],["Biceps curl","3 × 12"],["Rope triceps pushdown","3 × 12"],["Pallof press","3 × 12 / side"],["Side plank","3 × 30s / side"]]},
 5:{n:"Functional + upper · legs light",min:60,note:"No heavy legs today. Long run tomorrow.",ex:[["Incline DB press",0],["Chin-ups",0],["Kettlebell swings","4 × 15"],["Farmer’s carry","4 × 30 m"],["Push-ups","3 × max"],["Face pulls","3 × 15"],["Med ball slams","4 × 20s"]]}};
+SES[0]={n:"Mobility + stretch",min:25,light:1,note:"Active recovery after the long run.",ex:[["Foam roll legs + hips","10 min"],["Hip flexor + hamstring stretch","2 × 45s / side"],["Thoracic spine mobility","2 × 10"],["Dead bug","3 × 10 / side"],["Plank","3 × 40s"]]};
 const SES_OLD={
 1:{n:"Upper body · hypertrophy",min:60,ex:[["Bench press",0],["Pull-ups or lat pulldown",0],["Seated DB shoulder press",0],["Single-arm DB row",0],["Face pulls","3 × 15"],["Biceps / triceps superset","2 × 12"]]},
 2:{n:"Light core + mobility",min:25,light:1,ex:[["Mobility flow","10 min"],["Plank","3 × 40s"],["Dead bug","3 × 10 / side"],["Bird dog","2 × 10 / side"],["Glute bridge","3 × 15"],["Band pull-aparts","2 × 20"]]},
 3:{n:"Lower body · strength",min:55,ex:[["Back squat",0],["Romanian deadlift",0],["Walking lunges","3 × 10 / leg"],["Standing calf raise","3 × 15"],["Hanging knee raise","3 × 12"]]},
 4:{n:"Light mobility + stability",min:20,light:1,ex:[["Foam roll + hip / ankle mobility","10 min"],["Pallof press","3 × 12 / side"],["Side plank","3 × 30s / side"],["Single-leg glute bridge","3 × 12"]]},
 5:{n:"Full-body functional",min:60,ex:[["Trap-bar deadlift",0],["Kettlebell swings","4 × 15"],["Weighted push-ups","3 × 10–15"],["Goblet squat","3 × 12"],["Farmer’s carry","4 × 30 m"],["Med ball slams","4 × 20s"]]}};
-function strength(d,w){const s=SES[d];if(!s)return null;const p=w<=4?0:w<=8?1:2,dl=[4,8,11,12].includes(w);
+function strength(d,w){d=d==3?4:d==4?3:d;const s=SES[d];if(!s)return null;const p=w<=4?0:w<=8?1:2,dl=[4,8,11,12].includes(w);
  const sets=Math.max(2,+SCH[p][0]-(dl?1:0));
  return{n:s.n,min:s.min,light:s.light,tasks:s.ex.map(e=>e[0]+": "+(e[1]||sets+" × "+SCH[p][1])),note:(s.note||"")+(dl?" Deload week: one set fewer, same weights.":"")}}
 
@@ -191,7 +193,7 @@ const SPOT=[["Recover","Rest day. Walk, stretch, meal-prep and reset for the wee
 const done=()=>st.get("hm_done_"+today,{});
 function list(prefix,tasks){const dn=done();return'<ul class="todo">'+tasks.map((t,i)=>{const id=prefix+i;return`<li class="${dn[id]?"done":""}"><input type="checkbox" data-id="${id}" ${dn[id]?"checked":""}><span>${esc(t)}</span></li>`}).join("")+"</ul>"}
 function renderToday(){
- const{w,diff}=wk(),r=run(dow,w),s=strength(dow,w),sp=SPOT[dow];
+ const{w,diff}=wk(),r=runD(now,w),s=strD(now,w),sp=SPOT[dow];
  $("#date").textContent=DN[dow]+" · "+now.toLocaleDateString(undefined,{day:"numeric",month:"long"});
  $("#spot").innerHTML=`<small>${DN[dow]} · Week ${w} of 12${diff<0?" · plan starts "+parse(start).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}):""}</small><div class="big">${sp[0]}</div><div>${sp[1]}</div><div class="chips"><span class="chip">Run: ${r?r.km+" km @ "+r.pace+"/km":"Rest"}</span><span class="chip">Strength: ${s?s.n+" · "+s.min+" min":"Rest / mobility"}</span></div>`;
  $("#runcard").innerHTML=`<h2>Run to do</h2>`+(r?`<div class="stats"><div class="stat"><b>${r.km} km</b><span>Distance</span></div><div class="stat"><b>${r.pace}</b><span>Pace /km</span></div></div>`+list("r",["Run complete"]):`<span class="tag light">Rest day</span><p class="muted">No run today. A walk or easy mobility is plenty.</p>`);
@@ -203,15 +205,15 @@ function renderPlan(){const{w}=wk();$("#ss").innerHTML=[1,2,3,4,5].map(d=>{const
 function renderHist(){const L=st.get("hm_log",[]).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
  const km=L.filter(x=>x.type=="run").reduce((a,x)=>a+x.km,0);
  const wkAgo=new Date(now-7*864e5);const wkn=L.filter(x=>parse(x.date)>wkAgo).length;
- $("#hs").innerHTML=`<div class="stat"><b>${km.toFixed(1)}</b><span>Total km</span></div><div class="stat"><b>${L.length}</b><span>Sessions</span></div><div class="stat"><b>${wkn}</b><span>Last 7 days</span></div>`;
+ $("#hs").innerHTML=`<div class="stat"><b>${km.toFixed(1)}</b><span>Total km</span></div><div class="stat"><b>${L.length}</b><span>Sessions</span></div><div class="stat"><b>${Object.keys(rests()).length}</b><span>Rest days</span></div>`;
  $("#hl").innerHTML=L.length?L.map(x=>`<div class="hist"><div><b>${x.type=="run"?"Run · "+x.km+" km · "+x.pace+"/km":esc(x.name||"Strength")+" · "+x.dur+" min"}</b><div class="muted">${parse(x.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})} · RPE ${x.rpe} · ${x.feel}</div>${x.notes?`<div>${esc(x.notes)}</div>`:""}</div><button class="x" data-id="${x.id}">Delete</button></div>`).join(""):'<p class="muted">No sessions yet. Submit one from the Log tab.</p>';
  document.querySelectorAll(".x").forEach(b=>b.onclick=()=>{st.set("hm_log",st.get("hm_log",[]).filter(x=>x.id!=b.dataset.id));renderHist()})}
 
 /* ---- NAV ---- */
-const TABS=[["today","Today"],["log","Log session"],["hist","History"],["plan","Plan"]];
-const IC={today:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',plan:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',log:'<path d="M12 5v14M5 12h14"/>',hist:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2"/>'},NL={today:"Today",plan:"Plan",log:"Log",hist:"History"};
-$("#nav").innerHTML=["today","plan","log","hist"].map(k=>`<button data-t="${k}" class="${k=="log"?"cta":""}">${k=="log"?'<span class="dot">':""}<svg viewBox="0 0 24 24">${IC[k]}</svg>${k=="log"?"</span>":""}<span>${NL[k]}</span></button>`).join("");
-function go(t){TABS.forEach(x=>$("#t-"+x[0]).classList.toggle("hide",x[0]!=t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));if(t=="today")renderToday();if(t=="hist")renderHist();if(t=="plan")renderPlan()}
+const TABS=[["today","Today"],["log","Log session"],["body","Body"],["goals","Goals"],["hist","History"],["plan","Plan"]];
+const IC={goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12h.01"/>',body:'<path d="M3 17l5-6 4 4 8-10M15 5h5v5"/>',today:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',plan:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',log:'<path d="M12 5v14M5 12h14"/>',hist:'<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4M12 8v4l3 2"/>'},NL={today:"Today",plan:"Plan",log:"Log",body:"Body",goals:"Goals",hist:"History"};
+$("#nav").innerHTML=["today","plan","log","body","goals","hist"].map(k=>`<button data-t="${k}" class="${k=="log"?"cta":""}">${k=="log"?'<span class="dot">':""}<svg viewBox="0 0 24 24">${IC[k]}</svg>${k=="log"?"</span>":""}<span>${NL[k]}</span></button>`).join("");
+function go(t){TABS.forEach(x=>$("#t-"+x[0]).classList.toggle("hide",x[0]!=t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));if(t=="today")renderToday();if(t=="body"||t=="goals")renderBody();if(t=="hist")renderHist();if(t=="plan")renderPlan()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
 
 /* ---- LOG FORM ---- */
@@ -229,7 +231,7 @@ function run_(){return run(dow,wk().w)}
 
 function renderWeek(){const L=st.get("hm_log",[]).map(x=>x.date),sun=new Date(now);sun.setDate(now.getDate()-dow);$("#week").innerHTML=DN.map((n,i)=>{const d=new Date(sun);d.setDate(sun.getDate()+i);return `<div class="wd ${i==dow?"today":""} ${L.includes(iso(d))?"did":""}"><span>${n.slice(0,3)}</span><b>${d.getDate()}</b></div>`}).join("")}
 function renderRecent(){const L=st.get("hm_log",[]).sort((a,b)=>b.id-a.id).slice(0,2);$("#recent").innerHTML=L.length?'<div class="rh">Recent activity</div>'+L.map(x=>`<div class="hist"><div><b>${x.type=="run"?x.km+" km @ "+x.pace+"/km":esc(x.name||"Strength")}</b><div class="muted">${parse(x.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})} · RPE ${x.rpe}</div></div></div>`).join(""):""}
-const _rt=renderToday;renderToday=function(){_rt();renderProg();renderWeek();renderRecent();$("#spot").insertAdjacentHTML("beforeend",'<button class="pillbtn" onclick="go(\'log\')">Log session</button>')};
+const _rt=renderToday;renderToday=function(){_rt();renderProg();renderRestCard();renderWeek();renderRecent();$("#spot").insertAdjacentHTML("beforeend",'<button class="pillbtn" onclick="go(\'log\')">Log session</button>')};
 function descFor(r,d,w){const g=d.getDay();
  if(r.t=="Tempo")return "Comfortably hard. Includes a 2 km warm-up and 1.5 km cool-down, with "+(r.km-3.5)+" km at tempo pace.";
  if(r.t=="Long run")return "Steady and patient. Fuel with a gel or carbs every 40 min after 75 min."+(w<=4?"":w<=8?" Last 3 km at 5:00/km.":" Final 5 km at 4:30/km.");
@@ -240,17 +242,62 @@ function renderRunOld(){const s0=parse(start);
  return r?`<li class="${dn.r0?"done":""}" style="${ring}"><input type="checkbox" data-k="${key}" ${dn.r0?"checked":""}><span><b>${lbl}</b> · ${r.km} km @ ${r.pace}/km<em>${esc(descFor(r,d,w))}</em></span></li>`:`<li style="${ring}"><span style="width:24px;flex:none"></span><span class="muted"><b style="color:var(--tx)">${lbl}</b> · Rest day<em>No run. Recover.</em></span></li>`}).join("")+"</ul>";
  document.querySelectorAll("#pt input").forEach(c=>c.onchange=()=>{const d=st.get("hm_done_"+c.dataset.k,{});d.r0=c.checked;st.set("hm_done_"+c.dataset.k,d);c.closest("li").classList.toggle("done",c.checked)})}
 function kcal(r,s){const n=2400+(r?r.km*60:0)+(s?s.min*4:0);return (Math.round(n/50)*50).toLocaleString()}
-function infoFor(r,d){if(r.t=="Tempo")return (r.km-3.5)+" km tempo + warm-up/cool-down";if(r.t=="Long run")return "Steady, fuel after 75 min";if(r.t=="Goal race")return "Race day, even splits";return d.getDay()==1?"Easy, before leg day":"Easy, conversational"}
+function infoFor(r,d){if(r.t=="Tempo")return (r.km-3.5)+" km tempo + warm-up/cool-down";if(r.t=="Long run")return "Steady, fuel after 75 min";if(r.t=="Goal race")return "Race day, even splits";return d.getDay()==0?"Easy recovery after the long run":d.getDay()==1?"Easy, before leg day":"Easy, conversational"}
 function renderRun(){const s0=parse(start);let h='<p class="muted" style="margin:0 0 8px">Tick each session off when done. Kcal is a daily estimate for an 80 kg, 180 cm man, rising with run distance and lifting time.</p><div class="pg h"><span>Date</span><span>Run</span><span>Weights</span><span style="text-align:right">Kcal</span></div>';
- for(let k=0;k<84;k++){const d=new Date(s0);d.setDate(s0.getDate()+k);const key=iso(d),w=Math.floor(k/7)+1,g=d.getDay(),r=run(g,w),s=strength(g,w),dn=st.get("hm_done_"+key,{}),rd=!!dn.r0,sd=!!s&&s.tasks.every((_,i)=>dn["s"+i]);
-  h+=`<div class="pg ${key==today?"cur":""}"><div class="d"><b>${DN[g].slice(0,3)}</b><span>${d.getDate()} ${d.toLocaleDateString(undefined,{month:"short"})}</span></div>`+(r?`<div class="c ${rd?"done":""}"><input type="checkbox" data-k="${key}" data-w="r" ${rd?"checked":""}><div class="t"><b>${r.km} km @ ${r.pace}/km</b><em>${infoFor(r,d)}</em></div></div>`:`<div class="rest">Rest</div>`)+(s?`<div class="c ${sd?"done":""}"><input type="checkbox" data-k="${key}" data-w="s" ${sd?"checked":""}><div class="t"><b>${esc(s.n)}</b><em>${s.min} min</em></div></div>`:`<div class="rest">Rest</div>`)+`<div class="k">${kcal(r,s)}</div></div>`}
+ for(let k=0;k<84;k++){const d=new Date(s0);d.setDate(s0.getDate()+k);const key=iso(d),w=Math.floor(k/7)+1,g=d.getDay(),r=runD(d,w),s=strD(d,w),dn=st.get("hm_done_"+key,{}),rd=!!dn.r0,sd=!!s&&s.tasks.every((_,i)=>dn["s"+i]);
+  h+=`<div class="pg ${key==today?"cur":""}"><div class="d"><b>${DN[g].slice(0,3)}</b><span>${d.getDate()} ${d.toLocaleDateString(undefined,{month:"short"})}</span>${offFor(key)?`<span style="display:block;color:var(--ice);font-size:10px;line-height:1.2;margin-top:2px">${HOL[key]||"Rest day"}</span>`:""}</div>`+(r?`<div class="c ${rd?"done":""}"><input type="checkbox" data-k="${key}" data-w="r" ${rd?"checked":""}><div class="t"><b>${r.km} km @ ${r.pace}/km</b><em>${infoFor(r,d)}</em></div></div>`:`<div class="rest">Rest</div>`)+(s?`<div class="c ${sd?"done":""}"><input type="checkbox" data-k="${key}" data-w="s" ${sd?"checked":""}><div class="t"><b>${esc(s.n)}</b><em>${s.min} min</em></div></div>`:`<div class="rest">Rest</div>`)+`<div class="k">${kcal(r,s)}</div></div>`}
  $("#pt").innerHTML=h;
  document.querySelectorAll("#pt input").forEach(c=>c.onchange=()=>{const k=c.dataset.k,g=parse(k),dd=st.get("hm_done_"+k,{});if(c.dataset.w=="r")dd.r0=c.checked;else{const n=strength(g.getDay(),Math.floor(Math.round((g-s0)/864e5)/7)+1).tasks.length;for(let i=0;i<n;i++)dd["s"+i]=c.checked}st.set("hm_done_"+k,dd);c.closest(".c").classList.toggle("done",c.checked)})}
 const _rp=renderPlan;renderPlan=function(){_rp();renderRun()};
 $("#t-plan").prepend($("#pt").closest(".card"));
 renderProg=function(){const s0=parse(start);let tot=0,ok=0;
- for(let k=0;k<84;k++){const d=new Date(s0);d.setDate(s0.getDate()+k);const g=d.getDay(),w=Math.floor(k/7)+1,r=run(g,w),s=strength(g,w);if(!r&&!s)continue;tot++;const dn=st.get("hm_done_"+iso(d),{});if((!r||dn.r0)&&(!s||s.tasks.every((_,i)=>dn["s"+i])))ok++}
+ for(let k=0;k<84;k++){const d=new Date(s0);d.setDate(s0.getDate()+k);const g=d.getDay(),w=Math.floor(k/7)+1,r=runD(d,w),s=strD(d,w);if(!r&&!s)continue;tot++;const dn=st.get("hm_done_"+iso(d),{});if((!r||dn.r0)&&(!s||s.tasks.every((_,i)=>dn["s"+i])))ok++}
  const pct=tot?ok/tot*100:0,{diff}=wk();$("#bar").style.width=pct+"%";$("#pp").textContent=ok+" of "+tot+" days · "+Math.round(pct)+"%";$("#pl").textContent="3-month plan · day "+Math.max(0,Math.min(84,diff+1))+" of 84"};
+const HOL={"2026-12-25":"Christmas Day","2027-01-01":"New Year’s Day"};
+const rests=()=>st.get("hm_rest",{});
+function offFor(key){return HOL[key]||(rests()[key]?"Rest day":null)}
+const runD=(d,w)=>offFor(iso(d))?null:run(d.getDay(),w),strD=(d,w)=>offFor(iso(d))?null:strength(d.getDay(),w);
+function renderRestCard(){const dayK=x=>Math.round((parse(x)-parse(start))/864e5),k0=dayK(today),wi=Math.floor(k0/7),R=rests(),inWk=Object.keys(R).filter(x=>Math.floor(dayK(x)/7)==wi),hol=HOL[today],isRest=!!R[today],w=wk().w,trains=!!(run(dow,w)||strength(dow,w));let body;
+ if(hol)body=`<p class="muted" style="margin:0">${hol}: no training today. This doesn’t use your rest day.</p>`;
+ else if(k0<0||k0>83)body='<p class="muted" style="margin:0">Rest days apply once the plan is under way.</p>';
+ else if(isRest)body='<p class="muted" style="margin:0 0 10px">Today is your rest day for this week.</p><button class="btn sec" id="rbtn">Undo rest day</button>';
+ else if(inWk.length)body=`<p class="muted" style="margin:0">You’ve used this week’s rest day (${parse(inWk[0]).toLocaleDateString(undefined,{weekday:"long"})}).</p>`;
+ else if(!trains)body='<p class="muted" style="margin:0">Today is already a scheduled rest day.</p>';
+ else body='<p class="muted" style="margin:0 0 10px">One rest day allowed per week. It removes today’s run and weights from the plan and your progress %.</p><button class="btn" id="rbtn">Take today as my rest day</button>';
+ $("#restcard").innerHTML=`<div class="card"><h2>Rest day</h2><div class="stats"><div class="stat"><b>${inWk.length}/1</b><span>Used this week</span></div></div>${body}</div>`;
+ const b=$("#rbtn");if(b)b.onclick=()=>{const R2=rests();if(isRest)delete R2[today];else R2[today]=true;st.set("hm_rest",R2);renderToday()}}
+const fmtT=s=>{s=Math.round(s);return Math.floor(s/3600)+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60)},fmtP=s=>{s=Math.round(s);return Math.floor(s/60)+":"+pad(s%60)},f1=y=>y.toFixed(1),f0=y=>String(Math.round(y));
+function chart(pts,o){if(pts.length<2)return '<p class="muted" style="margin:8px 0 0">Add 2 or more entries to see the trend line.</p>';
+ const W=320,H=140,l=42,r=8,t=10,b=22,n=pts.length;let ys=pts.map(p=>p.y);if(o.goal!=null)ys.push(o.goal);let mn=Math.min(...ys),mx=Math.max(...ys);if(mn==mx){mn-=1;mx+=1}const pd=(mx-mn)*.12;mn-=pd;mx+=pd;
+ const x0=pts[0].x,x1=pts[n-1].x,sx=x=>l+(x1==x0?.5:(x-x0)/(x1-x0))*(W-l-r),sy=y=>t+(1-(y-mn)/(mx-mn))*(H-t-b),dl=x=>new Date(x).toLocaleDateString(undefined,{day:"numeric",month:"short"});
+ let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:8px">`;
+ [0,.5,1].forEach(f=>{const y=mn+(mx-mn)*f;s+=`<line x1="${l}" x2="${W-r}" y1="${sy(y)}" y2="${sy(y)}" stroke="#1d242c"/><text x="${l-5}" y="${sy(y)+3}" text-anchor="end" font-size="9" fill="#8a94a0">${o.fmt(y)}</text>`});
+ if(o.goal!=null)s+=`<line x1="${l}" x2="${W-r}" y1="${sy(o.goal)}" y2="${sy(o.goal)}" stroke="#8a94a0" stroke-dasharray="2 3"/><text x="${W-r}" y="${sy(o.goal)-3}" text-anchor="end" font-size="9" fill="#8a94a0">Goal ${o.fmt(o.goal)}</text>`;
+ if(n>=3){const mxm=pts.reduce((a,p)=>a+p.x,0)/n,mym=pts.reduce((a,p)=>a+p.y,0)/n,den=pts.reduce((a,p)=>a+(p.x-mxm)**2,0);if(den>0){const m=pts.reduce((a,p)=>a+(p.x-mxm)*(p.y-mym),0)/den,ya=mym+m*(x0-mxm),yb=mym+m*(x1-mxm);s+=`<line x1="${sx(x0)}" y1="${sy(ya)}" x2="${sx(x1)}" y2="${sy(yb)}" stroke="#8fb8e3" stroke-width="1.5" stroke-dasharray="5 4"/>`}}
+ s+=`<polyline fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" points="${pts.map(p=>sx(p.x)+","+sy(p.y)).join(" ")}"/>`+pts.map(p=>`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="3.5" fill="#2f6aa3" stroke="#fff" stroke-width="1.5"/>`).join("");
+ return s+`<text x="${l}" y="${H-5}" font-size="9" fill="#8a94a0">${dl(x0)}</text><text x="${W-r}" y="${H-5}" text-anchor="end" font-size="9" fill="#8a94a0">${dl(x1)}</text></svg>`}
+function bcard(title,pts,o){const u=o.u||"",has=pts.length>0,last=has?pts[pts.length-1].y:0,d=pts.length>1?last-pts[0].y:null;
+ return `<div class="card"><h2>${title}</h2>`+(has?`<div class="stats"><div class="stat"><b>${o.fmt(last)}${u}</b><span>Latest</span></div>`+(d!=null?`<div class="stat"><b>${d>0?"+":d<0?"\u2212":""}${o.fmt(Math.abs(d))}${u}</b><span>Since first entry</span></div>`:"")+"</div>"+chart(pts,o):'<p class="muted" style="margin:0">No data yet.</p>')+"</div>"}
+function renderBody(){const cmp=(a,b)=>a.date.localeCompare(b.date)||a.id-b.id,B=st.get("hm_body",[]).slice().sort(cmp),L=st.get("hm_log",[]).filter(x=>x.type=="run").sort(cmp),X=e=>parse(e.date).getTime(),
+ bp=k=>B.filter(e=>e[k]!=null).map(e=>({x:X(e),y:e[k]})),lean=B.filter(e=>e.w!=null&&e.bf!=null).map(e=>({x:X(e),y:e.w*(1-e.bf/100)})),
+ pace=L.map(e=>({x:X(e),y:e.secs/e.km})),pred=L.filter(e=>e.km>=5).map(e=>({x:X(e),y:e.secs*Math.pow(21.0975/e.km,1.06)})),wkm={};
+ L.forEach(e=>{const d=parse(e.date);d.setDate(d.getDate()-(d.getDay()+6)%7);const k=d.getTime();wkm[k]=(wkm[k]||0)+e.km});
+ const weekly=Object.keys(wkm).map(Number).sort((a,b)=>a-b).map(k=>({x:k,y:wkm[k]})),best=pred.length?Math.min(...pred.map(p=>p.y)):null,pct=best==null?0:Math.max(0,Math.min(100,(6540-best)/1140*100));
+ $("#bgoal").innerHTML=`<div class="card"><h2>Goal: sub 1:30 half marathon</h2><div class="stats"><div class="stat"><b>1:30:00</b><span>Target · 4:16/km</span></div><div class="stat"><b>${best==null?"\u2013":fmtT(best)}</b><span>Best predicted</span></div></div><div class="prog" style="margin:8px 0 6px"><i style="width:${pct}%"></i></div><p class="muted" style="margin:0">${Math.round(pct)}% of the way from 1:49:00. Predicted from your fastest logged run of 5 km or more, so a hard effort gives the most reliable figure.</p></div>`;
+ $("#gcharts").innerHTML=[bcard("Predicted half marathon",pred,{fmt:fmtT,goal:5400}),bcard("Average run pace (/km)",pace,{fmt:fmtP,goal:256}),bcard("Weekly distance",weekly,{fmt:f1,u:" km"})].join("");
+ $("#bcharts").innerHTML=[bcard("Body fat",bp("bf"),{fmt:f1,u:"%"}),bcard("Weight",bp("w"),{fmt:f1,u:" kg"}),bcard("Lean mass",lean,{fmt:f1,u:" kg"}),bcard("Waist",bp("wa"),{fmt:f1,u:" cm"}),bcard("Resting heart rate",bp("hr"),{fmt:f0,u:" bpm"})].join("");
+ $("#bl").innerHTML=B.length?B.slice().reverse().map(e=>`<div class="hist"><div><b>${parse(e.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})}</b><div class="muted">${[e.w!=null?e.w+" kg":"",e.bf!=null?e.bf+"% fat":"",e.wa!=null?e.wa+" cm waist":"",e.hr!=null?e.hr+" bpm":""].filter(Boolean).join(" · ")}</div></div><button class="bx" data-id="${e.id}" style="background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;font-size:13px">Delete</button></div>`).join(""):'<p class="muted" style="margin:0">No entries yet.</p>';
+ document.querySelectorAll(".bx").forEach(b=>b.onclick=()=>{st.set("hm_body",st.get("hm_body",[]).filter(x=>x.id!=b.dataset.id));renderBody()})}
+$("#bdt").value=today;
+$("#bform").onsubmit=e=>{e.preventDefault();const n=i=>{const v=parseFloat($(i).value);return isNaN(v)?null:v},o={id:Date.now(),date:$("#bdt").value,w:n("#bwt"),bf:n("#bfat"),wa:n("#bwst"),hr:n("#bhr")};if(o.w==null&&o.bf==null&&o.wa==null&&o.hr==null)return;const B=st.get("hm_body",[]);B.push(o);st.set("hm_body",B);["#bwt","#bfat","#bwst","#bhr"].forEach(i=>$(i).value="");renderBody()};
+(function seed(){if(st.get("hm_seed1",0))return;const L=st.get("hm_log",[]),have=new Set(L.map(x=>x.id));
+ [{id:9001,date:"2026-12-21",type:"run",km:5.5,secs:1898,pace:"5:45",rpe:"6",feel:"Good",notes:""},
+ {id:9002,date:"2026-12-21",type:"str",name:"Full leg day · heavy",dur:0,rpe:"8",feel:"Good",notes:"Back squat – 3 x 10 (70kg x 3); RDL – 3 x 10 (50kg x 3); Leg press – 3 x 8 (150kg x 3); Hip thrusts – 3 x 8 (40kg x 3); no split squats today"},
+ {id:9003,date:"2026-12-22",type:"run",km:5.5,secs:2079,pace:"6:18",rpe:"7",feel:"Sore",notes:""},
+ {id:9004,date:"2026-12-22",type:"str",name:"Light upper + core",dur:30,rpe:"6",feel:"Good",notes:"Incline dumbbell press – 3 x 12 (16kg x 3); Lateral raises – 3 x 12 (2.5kg x 3, single arm); Seated cable row – 3 x 12 (36kg x 3); Plank – 3 x 40 second; Dead bugs – 1 x 30"}
+ ].forEach(x=>{if(!have.has(x.id))L.push(x)});st.set("hm_log",L);
+ [["2026-12-21",1],["2026-12-22",2]].forEach(([k,g])=>{const dd=st.get("hm_done_"+k,{});dd.r0=true;strength(g,1).tasks.forEach((_,i)=>dd["s"+i]=true);st.set("hm_done_"+k,dd)});
+ st.set("hm_seed1",1)})();
 document.addEventListener("change",e=>{if(e.target.type=="checkbox")renderProg()});
 renderProg();renderToday();go("today");
 </script></body></html>
